@@ -37,6 +37,7 @@ textarea{min-height:65px;resize:vertical}
 .flask-wrap{width:140px;margin:auto}.flask-svg{width:100%;height:auto;display:block}.progress-number{font-size:36px;line-height:1.1}.progress-caption{font:12px Arial,sans-serif;color:var(--muted);line-height:1.5;margin-top:7px}
 .rating-progress{margin:12px 0 16px}.rating-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font:13px Arial,sans-serif;margin-bottom:7px}.track{height:11px;border-radius:20px;background:#e9e4d9;overflow:hidden}.fill{height:100%;border-radius:20px;background:var(--green);min-width:0;transition:width .3s}.rating-progress:nth-child(2) .fill{background:#c98b9e}.rating-progress:nth-child(3) .fill{background:#b9a16e}.rating-progress:nth-child(4) .fill{background:#76917d}.rating-progress:nth-child(5) .fill{background:#d5a6b4}
 @media(max-width:480px){.progress-card{grid-template-columns:112px 1fr;gap:12px;padding:13px}.flask-wrap{width:108px}.progress-number{font-size:30px}}
+.flask-test-card{margin-top:12px}.flask-test-options{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.flask-test-options .btn.active{background:var(--green);color:white;border-color:var(--green)}
 .reviewbox{text-align:center;padding:30px 18px}.reviewword{font-size:36px;margin:14px 0}.answer{font:16px Arial,sans-serif;color:var(--green);margin:15px}
 .rating{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rating button{padding:10px 4px;font:11px Arial,sans-serif}
 small.note{font:11px Arial;color:var(--muted);line-height:1.5;display:block;margin-top:15px}
@@ -102,6 +103,19 @@ footer{margin-top:35px;border-top:1px solid var(--line);padding-top:14px;font:11
   </div>
   <div><div class="progress-number"><span id="masteryPercent">0</span>%</div><b id="masteryLabel">Words mastered</b><div class="progress-caption"><span id="masteryCount">0 of 0</span> · A word counts as mastered after five successful reviews.</div></div>
  </div>
+ <div class="card flask-test-card">
+  <div class="row"><b id="flaskTestTitle">Тест колбы</b><span class="meta" id="flaskTestValue">Выкл.</span></div>
+  <p class="example" id="flaskTestHint">Тестовый режим выключен. Колба показывает настоящий прогресс.</p>
+  <div class="actions"><button class="btn" type="button" id="flaskTestToggle" aria-pressed="false">Включить тест</button></div>
+  <div class="flask-test-options hidden" id="flaskTestOptions">
+   <button class="btn" type="button" data-flask-test="0">0%</button>
+   <button class="btn" type="button" data-flask-test="25">25%</button>
+   <button class="btn" type="button" data-flask-test="50">50%</button>
+   <button class="btn" type="button" data-flask-test="75">75%</button>
+   <button class="btn" type="button" data-flask-test="100">100%</button>
+   <button class="btn" type="button" data-flask-test="auto">Авто</button>
+  </div>
+ </div>
  <h2 style="font-size:21px;margin-top:25px" id="ratingBreakdownTitle">Review outcomes</h2>
  <div id="ratingBars"></div>
  <div class="stats" style="margin-top:25px">
@@ -120,6 +134,7 @@ footer{margin-top:35px;border-top:1px solid var(--line);padding-top:14px;font:11
 <script>
 const $=id=>document.getElementById(id);
 let words=JSON.parse(localStorage.getItem('vc_words')||'[]');
+let flaskTestPercent=null,flaskTestEnabled=false;
 let lang='en',tab='dictionary',currentReview=null,showAnswer=false,editingWordId=null;
 const today=()=>new Date().toISOString().slice(0,10);
 const addDays=(n)=>{let d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
@@ -140,7 +155,15 @@ function render(){
  $('statTotal').textContent=words.length;$('statMastered').textContent=words.filter(w=>w.repetitions>=5).length;$('statNew').textContent=words.filter(w=>w.repetitions<5).length;
  let mastered=words.filter(w=>w.repetitions>=5).length, pct=words.length?Math.round(mastered/words.length*100):0;
  $('masteryPercent').textContent=pct;$('masteryCount').textContent=mastered+' of '+words.length;
- let liquidHeight=184*pct/100;$('flaskLiquid').setAttribute('y',196-liquidHeight);$('flaskLiquid').setAttribute('height',liquidHeight);$('kittyFaces').setAttribute('opacity',pct?1:0);
+ let flaskPct=flaskTestPercent===null?pct:flaskTestPercent;
+ let liquidHeight=184*flaskPct/100;$('flaskLiquid').setAttribute('y',196-liquidHeight);$('flaskLiquid').setAttribute('height',liquidHeight);$('kittyFaces').setAttribute('opacity',flaskPct?1:0);
+ $('flaskTestTitle').textContent=lang==='ru'?'Тест колбы':'Flask test';
+ $('flaskTestHint').textContent=flaskTestEnabled?(lang==='ru'?'Меняет только отображение колбы. Не влияет на слова, интервалы и настоящий прогресс.':'Changes only the flask display. It does not affect words, intervals, or actual progress.'):(lang==='ru'?'Тестовый режим выключен. Колба показывает настоящий прогресс.':'Test mode is off. The flask shows actual progress.');
+ $('flaskTestValue').textContent=flaskTestEnabled?(flaskTestPercent===null?(lang==='ru'?'Авто':'Auto'):flaskTestPercent+'%'):(lang==='ru'?'Выкл.':'Off');
+ $('flaskTestToggle').textContent=flaskTestEnabled?(lang==='ru'?'Выключить тест':'Turn test off'):(lang==='ru'?'Включить тест':'Turn test on');
+ $('flaskTestToggle').setAttribute('aria-pressed',String(flaskTestEnabled));
+ $('flaskTestOptions').classList.toggle('hidden',!flaskTestEnabled);
+ document.querySelectorAll('[data-flask-test]').forEach(b=>b.classList.toggle('active',flaskTestEnabled&&String(flaskTestPercent===null?'auto':flaskTestPercent)===b.dataset.flaskTest));
  let ratings=[{id:0,name:'Again',ru:'Снова'},{id:1,name:'Hard',ru:'Трудно'},{id:2,name:'Good',ru:'Хорошо'},{id:3,name:'Easy',ru:'Легко'}];
  $('ratingBars').innerHTML=ratings.map(r=>{let n=words.filter(w=>w.lastRating===r.id).length, p=words.length?Math.round(n/words.length*100):0;return `<div class="rating-progress"><div class="rating-head"><span>${lang==='ru'?r.ru:r.name}</span><span>${n} / ${words.length} · ${p}%</span></div><div class="track"><div class="fill" style="width:${p}%"></div></div></div>`}).join('');
  $('masteryLabel').textContent=lang==='ru'?'Выученные слова':'Words mastered';$('ratingBreakdownTitle').textContent=lang==='ru'?'Результаты повторений':'Review outcomes';
@@ -177,6 +200,17 @@ function renderReview(){let due=dueWords();if(!due.length){$('reviewArea').inner
 function rate(id,r){let w=words.find(x=>x.id===id);w.lastRating=r;let intervals=[0,1,3,7,14,30,60];if(r===0){w.repetitions=0;w.interval=0;w.nextReview=addDays(1)}else{w.repetitions++;let base=intervals[Math.min(w.repetitions,intervals.length-1)];w.interval=r===1?Math.max(1,Math.floor(base*.7)):r===3?Math.ceil(base*1.5):base;w.nextReview=addDays(w.interval)}saveData();let d=dueWords();currentReview=d.length?d[0].id:null;showAnswer=false;render()}
 $('export').onclick=()=>{let blob=new Blob([JSON.stringify({app:'Vocabulary Companion',version:1,words},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vocabulary-companion-backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('import').onclick=async()=>{let file=$('importFile').files[0];if(!file)return alert(lang==='ru'?'Сначала выбери JSON-файл резервной копии.':'Choose a JSON backup first.');try{let data=JSON.parse(await file.text());if(!data||!Array.isArray(data.words)||!data.words.every(w=>w&&typeof w==='object'&&w.id&&w.word&&w.translation))throw Error('Invalid backup');let map=new Map(words.map(w=>[w.id,w]));data.words.forEach(w=>map.set(w.id,w));words=[...map.values()];saveData();render();$('importFile').value='';alert(lang==='ru'?'Резервная копия успешно импортирована.':'Backup imported successfully.')}catch(e){alert(lang==='ru'?'Не удалось прочитать файл. Текущий словарь не изменён.':'Could not read this backup. Your current dictionary was not changed.')}};
+$('flaskTestToggle').addEventListener('click',()=>{
+ flaskTestEnabled=!flaskTestEnabled;
+ if(!flaskTestEnabled)flaskTestPercent=null;
+ render();
+});
+document.querySelectorAll('[data-flask-test]').forEach(b=>b.addEventListener('click',()=>{
+ if(!flaskTestEnabled)return;
+ const value=b.dataset.flaskTest;
+ flaskTestPercent=value==='auto'?null:Number(value);
+ render();
+}));
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 text();
 </script>
