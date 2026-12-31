@@ -156,7 +156,7 @@ function render(){
  let mastered=words.filter(w=>w.repetitions>=5).length, pct=words.length?Math.round(mastered/words.length*100):0;
  $('masteryPercent').textContent=pct;$('masteryCount').textContent=mastered+' of '+words.length;
  let flaskPct=flaskTestPercent===null?pct:flaskTestPercent;
- let liquidHeight=184*flaskPct/100;$('flaskLiquid').setAttribute('y',196-liquidHeight);$('flaskLiquid').setAttribute('height',liquidHeight);$('kittyFaces').setAttribute('opacity',flaskPct?1:0);
+ let liquidHeight=184*flaskPct/100;$('flaskLiquid').setAttribute('y',196-liquidHeight);$('flaskLiquid').setAttribute('height',liquidHeight);$('kittyFaces').setAttribute('y',196-liquidHeight);$('kittyFaces').setAttribute('height',liquidHeight);$('kittyFaces').setAttribute('opacity',flaskPct>0?1:0);
  $('flaskTestTitle').textContent=lang==='ru'?'Тест колбы':'Flask test';
  $('flaskTestHint').textContent=flaskTestEnabled?(lang==='ru'?'Меняет только отображение колбы. Не влияет на слова, интервалы и настоящий прогресс.':'Changes only the flask display. It does not affect words, intervals, or actual progress.'):(lang==='ru'?'Тестовый режим выключен. Колба показывает настоящий прогресс.':'Test mode is off. The flask shows actual progress.');
  $('flaskTestValue').textContent=flaskTestEnabled?(flaskTestPercent===null?(lang==='ru'?'Авто':'Auto'):flaskTestPercent+'%'):(lang==='ru'?'Выкл.':'Off');
