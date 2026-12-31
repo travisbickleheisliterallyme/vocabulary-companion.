@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e8">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Vocabulary Companion</title>
+<style>
+:root{--paper:#f5f1e8;--ink:#24352c;--muted:#77796f;--line:#dcd7ca;--green:#365b46;--soft:#e7eadf;--white:#fffdf8}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+button,input,textarea,select{font:inherit} .app{max-width:760px;margin:auto;padding:24px 18px 90px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:8px 0 18px}
+.brand{font-size:19px;letter-spacing:.02em}.brand small{display:block;color:var(--muted);font:11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.lang{border:1px solid var(--line);background:transparent;border-radius:20px;padding:7px 11px;color:var(--ink);font:12px Arial}
+h1{font-size:clamp(34px,8vw,52px);font-weight:normal;line-height:1.02;margin:28px 0 8px;letter-spacing:-.04em}
+.sub{font:14px Arial,sans-serif;color:var(--muted);margin:0 0 25px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px 0 28px}
+.stat{border:1px solid var(--line);padding:13px;border-radius:12px;background:rgba(255,253,248,.45)}
+.stat strong{display:block;font-size:27px;font-weight:normal}.stat span{font:11px Arial;color:var(--muted)}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 16px;border-bottom:1px solid var(--line)}
+nav button,.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:24px;padding:10px 14px;font:12px Arial,sans-serif;white-space:nowrap}
+nav button.active,.primary{background:var(--green);color:white;border-color:var(--green)}
+section{padding-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{font-size:25px;font-weight:normal;margin:0 0 15px}
+label{display:block;font:11px Arial,sans-serif;color:var(--muted);margin:12px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--ink);outline:none;font:15px Arial,sans-serif}
+textarea{min-height:65px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:16px;margin:10px 0}
+.word{font-size:25px;margin:0 0 4px}.translation{font:14px Arial,sans-serif;color:var(--green)}
+.meta{font:11px Arial,sans-serif;color:var(--muted);margin-top:9px}
+.example{font:14px Arial,sans-serif;line-height:1.5;margin-top:12px}
+.empty{padding:28px 14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font:13px Arial,sans-serif}
+.progress-card{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:18px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0 18px}
+.flask-wrap{width:140px;margin:auto}.flask-svg{width:100%;height:auto;display:block}.progress-number{font-size:36px;line-height:1.1}.progress-caption{font:12px Arial,sans-serif;color:var(--muted);line-height:1.5;margin-top:7px}
+.rating-progress{margin:12px 0 16px}.rating-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font:13px Arial,sans-serif;margin-bottom:7px}.track{height:11px;border-radius:20px;background:#e9e4d9;overflow:hidden}.fill{height:100%;border-radius:20px;background:var(--green);min-width:0;transition:width .3s}.rating-progress:nth-child(2) .fill{background:#c98b9e}.rating-progress:nth-child(3) .fill{background:#b9a16e}.rating-progress:nth-child(4) .fill{background:#76917d}.rating-progress:nth-child(5) .fill{background:#d5a6b4}
+@media(max-width:480px){.progress-card{grid-template-columns:112px 1fr;gap:12px;padding:13px}.flask-wrap{width:108px}.progress-number{font-size:30px}}
+.reviewbox{text-align:center;padding:30px 18px}.reviewword{font-size:36px;margin:14px 0}.answer{font:16px Arial,sans-serif;color:var(--green);margin:15px}
+.rating{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rating button{padding:10px 4px;font:11px Arial,sans-serif}
+small.note{font:11px Arial;color:var(--muted);line-height:1.5;display:block;margin-top:15px}
+footer{margin-top:35px;border-top:1px solid var(--line);padding-top:14px;font:11px Arial,sans-serif;color:var(--muted)}
+.hidden{display:none!important}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+@media(max-width:480px){.formgrid{grid-template-columns:1fr}.app{padding-left:15px;padding-right:15px}.stats{gap:6px}.stat{padding:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">Vocabulary Companion<small>your personal language space</small></div><button class="lang" id="langBtn">RU / EN</button></header>
+<h1 id="greeting">A little every day.</h1><p class="sub" id="subtitle">Build a vocabulary that belongs to you.</p>
+<div class="stats">
+ <div class="stat"><strong id="total">0</strong><span id="sTotal">WORDS</span></div>
+ <div class="stat"><strong id="due">0</strong><span id="sDue">DUE TODAY</span></div>
+ <div class="stat"><strong id="learned">0</strong><span id="sLearned">MASTERED</span></div>
+</div>
+<nav id="nav">
+ <button class="active" data-tab="dictionary">Dictionary</button><button data-tab="add">Add word</button><button data-tab="review">Review</button><button data-tab="stats">Progress</button><button data-tab="settings">Data</button>
+</nav>
+<main>
+<section id="dictionary">
+ <div class="section-head"><h2 id="dictTitle">My dictionary</h2></div>
+ <input id="search" placeholder="Search words, translations, categories…">
+ <div style="margin-top:12px"><select id="filter"><option value="">All categories</option></select></div>
+ <div id="wordList"></div>
+</section>
+<section id="add" class="hidden">
+ <h2 id="addTitle">Add a word</h2>
+ <div class="formgrid"><div><label>WORD / PHRASE *</label><input id="word" placeholder="e.g. surroundings"></div><div><label>TRANSLATION *</label><input id="translation" placeholder="окружение"></div></div>
+ <div class="formgrid"><div><label>PART OF SPEECH</label><select id="pos"><option value="">—</option><option>Noun</option><option>Verb</option><option>Adjective</option><option>Adverb</option><option>Phrase</option><option>Other</option></select></div><div><label>CATEGORY</label><input id="category" placeholder="Home & surroundings"></div></div>
+ <label>PRONUNCIATION</label><input id="pronunciation" placeholder="/səˈraʊndɪŋz/">
+ <label>DEFINITION</label><textarea id="definition" placeholder="A short explanation in English…"></textarea>
+ <label>EXAMPLE</label><textarea id="example" placeholder="I love my new surroundings."></textarea>
+ <label>COLLOCATIONS / NOTES</label><textarea id="notes" placeholder="natural surroundings; familiar surroundings"></textarea>
+ <div class="actions"><button class="btn primary" id="save">Save word</button><button class="btn" id="clear">Clear</button></div>
+ <small class="note">Required fields are word and translation. Words are stored on this device.</small>
+</section>
+<section id="review" class="hidden">
+ <h2 id="reviewTitle">Review</h2><div id="reviewArea"></div>
+</section>
+<section id="stats" class="hidden">
+ <h2 id="progressTitle">Your progress</h2>
+ <div class="progress-card">
+  <div class="flask-wrap">
+   <svg class="flask-svg" viewBox="0 0 160 210" role="img" aria-label="Vocabulary progress flask">
+    <defs>
+     <clipPath id="flaskClip"><path d="M56 12 H104 V40 C104 52 112 64 122 78 C137 99 145 119 145 145 C145 177 120 196 80 196 C40 196 15 177 15 145 C15 119 23 99 38 78 C48 64 56 52 56 40 Z"/></clipPath>
+     <pattern id="kittyPattern" width="42" height="38" patternUnits="userSpaceOnUse">
+      <g transform="translate(5 8)" fill="#fff8f6" stroke="#bd8193" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+       <path d="M3 9 L2 1 L10 5 Q17 1 24 5 L31 1 L30 10 Q34 16 30 23 Q24 30 16 29 Q7 29 2 22 Q-1 15 3 9Z"/>
+       <path d="M23 6 Q28 0 33 5 Q34 11 27 12Z" fill="#e7a8b9"/>
+       <circle cx="10" cy="16" r="1.5" fill="#594b4b" stroke="none"/><circle cx="23" cy="16" r="1.5" fill="#594b4b" stroke="none"/><path d="M15 20 Q17 22 19 20" fill="none"/>
+      </g>
+     </pattern>
+     <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3cbd5"/><stop offset="1" stop-color="#d99caf"/></linearGradient>
+    </defs>
+    <g clip-path="url(#flaskClip)"><rect x="10" y="12" width="140" height="184" fill="#f4eee4"/><rect id="flaskLiquid" x="10" y="196" width="140" height="0" fill="url(#liquid)"/><rect id="kittyFaces" x="10" y="12" width="140" height="184" fill="url(#kittyPattern)" opacity="0"/></g>
+    <path d="M56 12 H104 V40 C104 52 112 64 122 78 C137 99 145 119 145 145 C145 177 120 196 80 196 C40 196 15 177 15 145 C15 119 23 99 38 78 C48 64 56 52 56 40 Z" fill="none" stroke="#365b46" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M52 12 H108" stroke="#365b46" stroke-width="5" stroke-linecap="round"/>
+   </svg>
+  </div>
+  <div><div class="progress-number"><span id="masteryPercent">0</span>%</div><b id="masteryLabel">Words mastered</b><div class="progress-caption"><span id="masteryCount">0 of 0</span> · A word counts as mastered after five successful reviews.</div></div>
+ </div>
+ <h2 style="font-size:21px;margin-top:25px" id="ratingBreakdownTitle">Review outcomes</h2>
+ <div id="ratingBars"></div>
+ <div class="stats" style="margin-top:25px">
+ <div class="stat"><strong id="statTotal">0</strong><span>TOTAL WORDS</span></div><div class="stat"><strong id="statMastered">0</strong><span>MASTERED</span></div><div class="stat"><strong id="statNew">0</strong><span>NEW / LEARNING</span></div></div>
+ <div class="card"><div class="row"><span>Words by category</span><span id="categoryCount" class="meta"></span></div><div id="categoryStats" class="example"></div></div>
+</section>
+<section id="settings" class="hidden">
+ <h2>Data & backup</h2><div class="card"><b>Export your dictionary</b><p class="example">Download a JSON backup containing your words and review schedule.</p><button class="btn primary" id="export">Export backup</button></div>
+ <div class="card"><b>Import a backup</b><p class="example">Restore a previously exported JSON file. Existing words with matching IDs will be replaced.</p><input type="file" id="importFile" accept=".json,application/json"><button class="btn" id="import">Import backup</button></div>
+ <small class="note">This first version stores data locally in your browser. Clearing browser data may erase your dictionary, so export backups regularly.</small>
+</section>
+</main>
+<footer>VOCABULARY COMPANION · PRIVATE LOCAL VERSION · 01</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let words=JSON.parse(localStorage.getItem('vc_words')||'[]');
+let lang='en',tab='dictionary',currentReview=null,showAnswer=false;
+const today=()=>new Date().toISOString().slice(0,10);
+const addDays=(n)=>{let d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const saveData=()=>localStorage.setItem('vc_words',JSON.stringify(words));
+const dueWords=()=>words.filter(w=>w.nextReview<=today());
+function text(){
+ const ru=lang==='ru';
+ $('greeting').textContent=ru?'Немного каждый день.':'A little every day.';
+ $('subtitle').textContent=ru?'Создавай собственный словарный запас.':'Build a vocabulary that belongs to you.';
+ $('sTotal').textContent=ru?'СЛОВ':'WORDS';$('sDue').textContent=ru?'НА ПОВТОРЕНИЕ':'DUE TODAY';$('sLearned').textContent=ru?'ЗАКРЕПЛЕНО':'MASTERED';
+ $('dictTitle').textContent=ru?'Мой словарь':'My dictionary';$('addTitle').textContent=ru?'Добавить слово':'Add a word';$('reviewTitle').textContent=ru?'Повторение':'Review';$('progressTitle').textContent=ru?'Мой прогресс':'Your progress';
+ $('nav').querySelectorAll('button').forEach(b=>{let labels=ru?{dictionary:'Словарь',add:'Добавить',review:'Повторение',stats:'Прогресс',settings:'Данные'}:{dictionary:'Dictionary',add:'Add word',review:'Review',stats:'Progress',settings:'Data'};b.textContent=labels[b.dataset.tab]});
+ $('save').textContent=ru?'Сохранить слово':'Save word';$('clear').textContent=ru?'Очистить':'Clear';
+ render();
+}
+function render(){
+ $('total').textContent=words.length;$('due').textContent=dueWords().length;$('learned').textContent=words.filter(w=>w.repetitions>=5).length;
+ $('statTotal').textContent=words.length;$('statMastered').textContent=words.filter(w=>w.repetitions>=5).length;$('statNew').textContent=words.filter(w=>w.repetitions<5).length;
+ let mastered=words.filter(w=>w.repetitions>=5).length, pct=words.length?Math.round(mastered/words.length*100):0;
+ $('masteryPercent').textContent=pct;$('masteryCount').textContent=mastered+' of '+words.length;
+ let liquidHeight=184*pct/100;$('flaskLiquid').setAttribute('y',196-liquidHeight);$('flaskLiquid').setAttribute('height',liquidHeight);$('kittyFaces').setAttribute('opacity',pct?1:0);
+ let ratings=[{id:0,name:'Again',ru:'Снова'},{id:1,name:'Hard',ru:'Трудно'},{id:2,name:'Good',ru:'Хорошо'},{id:3,name:'Easy',ru:'Легко'}];
+ $('ratingBars').innerHTML=ratings.map(r=>{let n=words.filter(w=>w.lastRating===r.id).length, p=words.length?Math.round(n/words.length*100):0;return `<div class="rating-progress"><div class="rating-head"><span>${lang==='ru'?r.ru:r.name}</span><span>${n} / ${words.length} · ${p}%</span></div><div class="track"><div class="fill" style="width:${p}%"></div></div></div>`}).join('');
+ $('masteryLabel').textContent=lang==='ru'?'Выученные слова':'Words mastered';$('ratingBreakdownTitle').textContent=lang==='ru'?'Результаты повторений':'Review outcomes';
+ let cats={};words.forEach(w=>{let c=w.category||'Unsorted';cats[c]=(cats[c]||0)+1});
+ $('filter').innerHTML='<option value="">'+(lang==='ru'?'Все категории':'All categories')+'</option>'+Object.keys(cats).sort().map(c=>`<option>${esc(c)}</option>`).join('');
+ $('categoryStats').innerHTML=Object.entries(cats).map(([c,n])=>`${esc(c)} — ${n}`).join('<br>')||'No words yet';
+ let q=$('search').value.toLowerCase(),f=$('filter').value;
+ let list=words.filter(w=>(!f||w.category===f)&&[w.word,w.translation,w.category,w.definition].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.word.localeCompare(b.word));
+ $('wordList').innerHTML=list.length?list.map(w=>`<article class="card"><div class="row"><div><p class="word">${esc(w.word)}</p><div class="translation">${esc(w.translation)}</div></div><button class="btn" onclick="removeWord('${w.id}')">×</button></div><div class="meta">${esc([w.pos,w.category,w.pronunciation].filter(Boolean).join(' · '))}</div>${w.definition?`<p class="example">${esc(w.definition)}</p>`:''}${w.example?`<p class="example"><i>${esc(w.example)}</i></p>`:''}<div class="meta">${lang==='ru'?'Следующее повторение':'Next review'}: ${w.nextReview} · ${w.repetitions} ${lang==='ru'?'успешных повторений':'successful reviews'}</div></article>`).join(''):`<div class="empty">${lang==='ru'?'Пока нет слов. Добавь первое!':'No words yet. Add your first one!'}</div>`;
+ renderReview();
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function clearForm(){['word','translation','category','pronunciation','definition','example','notes'].forEach(id=>$(id).value='');$('pos').value=''}
+function removeWord(id){if(confirm(lang==='ru'?'Удалить это слово?':'Delete this word?')){words=words.filter(w=>w.id!==id);saveData();render()}}
+$('save').onclick=()=>{let word=$('word').value.trim(),translation=$('translation').value.trim();if(!word||!translation){alert(lang==='ru'?'Заполни слово и перевод.':'Please enter a word and its translation.');return}
+ words.push({id:crypto.randomUUID(),word,translation,pos:$('pos').value,category:$('category').value.trim(),pronunciation:$('pronunciation').value.trim(),definition:$('definition').value.trim(),example:$('example').value.trim(),notes:$('notes').value.trim(),created:today(),nextReview:today(),repetitions:0,interval:0});saveData();clearForm();go('dictionary');};
+$('clear').onclick=clearForm;$('search').oninput=render;$('filter').onchange=render;
+function go(t){tab=t;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==t));$('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='review')renderReview();if(t==='stats')render();window.scrollTo(0,0)}
+$('nav').onclick=e=>{let b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)};
+$('langBtn').onclick=()=>{lang=lang==='en'?'ru':'en';text()};
+function renderReview(){let due=dueWords();if(!due.length){$('reviewArea').innerHTML=`<div class="empty">${lang==='ru'?'На сегодня повторений нет. Отличная работа!':'Nothing due today. Lovely work!'}</div>`;return}
+ if(!currentReview||!due.some(w=>w.id===currentReview))currentReview=due[0].id;
+ let w=words.find(x=>x.id===currentReview);$('reviewArea').innerHTML=`<div class="card reviewbox"><div class="meta">${esc(w.category||'Vocabulary')} · ${due.length} ${lang==='ru'?'к повторению':'to review'}</div><div class="reviewword">${esc(w.word)}</div>${w.pronunciation?`<div class="meta">${esc(w.pronunciation)}</div>`:''}<button class="btn" id="reveal">${showAnswer?(lang==='ru'?'Скрыть ответ':'Hide answer'):(lang==='ru'?'Показать ответ':'Reveal answer')}</button>${showAnswer?`<div class="answer">${esc(w.translation)}</div>${w.example?`<p class="example">${esc(w.example)}</p>`:''}`:''}${showAnswer?`<div class="rating"><button class="btn" data-rate="0">Again</button><button class="btn" data-rate="1">Hard</button><button class="btn" data-rate="2">Good</button><button class="btn primary" data-rate="3">Easy</button></div>`:''}</div>`;
+ $('reveal')?.addEventListener('click',()=>{showAnswer=!showAnswer;renderReview()});
+ $('reviewArea').querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>rate(w.id,+b.dataset.rate));
+}
+function rate(id,r){let w=words.find(x=>x.id===id);w.lastRating=r;let intervals=[0,1,3,7,14,30,60];if(r===0){w.repetitions=0;w.interval=0;w.nextReview=addDays(1)}else{w.repetitions++;let base=intervals[Math.min(w.repetitions,intervals.length-1)];w.interval=r===1?Math.max(1,Math.floor(base*.7)):r===3?Math.ceil(base*1.5):base;w.nextReview=addDays(w.interval)}saveData();let d=dueWords();currentReview=d.length?d[0].id:null;showAnswer=false;render()}
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({app:'Vocabulary Companion',version:1,words},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vocabulary-companion-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onclick=async()=>{let file=$('importFile').files[0];if(!file)return alert('Choose a JSON backup first.');try{let data=JSON.parse(await file.text());if(!Array.isArray(data.words))throw Error();let map=new Map(words.map(w=>[w.id,w]));data.words.forEach(w=>map.set(w.id,w));words=[...map.values()];saveData();render();alert('Backup imported.')}catch(e){alert('Could not read this backup file.')}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+text();
+</script>
+</body></html>
